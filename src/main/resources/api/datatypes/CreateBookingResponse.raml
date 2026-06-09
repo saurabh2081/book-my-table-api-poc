@@ -1,0 +1,22 @@
+#%RAML 1.0 DataType
+
+type: object
+description: Response returned after creating a new booking.
+properties:
+  bookingId:
+    type: string
+    description: Unique identifier of the newly created booking.
+    example: BK-1003
+  status:
+    type: string
+    description: Status of the created booking.
+    enum: [CONFIRMED, PENDING, CANCELLED]
+    example: CONFIRMED
+  message:
+    type: string
+    description: Human-readable status message about the operation.
+    example: Booking created successfully
+  timestamp:
+    type: datetime
+    description: Timestamp when the booking was created.
+    example: 2026-06-09T10:15:30Z

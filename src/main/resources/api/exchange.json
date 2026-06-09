@@ -1,0 +1,11 @@
+{
+  "main": "book-my-table-api.raml",
+  "name": "Book My Table API",
+  "classifier": "raml",
+  "apiVersion": "v1",
+  "version": "1.0.0",
+  "groupId": "com.mycompany",
+  "assetId": "book-my-table-api-poc",
+  "tags": [],
+  "dependencies": []
+}

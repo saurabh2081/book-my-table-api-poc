@@ -1,0 +1,68 @@
+#%RAML 1.0
+title: Book My Table API
+version: v1
+baseUri: https://api.mycompany.com/book-my-table/{version}
+mediaType: application/json
+description: |
+  REST API for the Book My Table service that allows clients to retrieve
+  existing table bookings and create new bookings.
+
+types:
+  Booking: !include datatypes/Booking.raml
+  CreateBookingRequest: !include datatypes/CreateBookingRequest.raml
+  CreateBookingResponse: !include datatypes/CreateBookingResponse.raml
+  ErrorResponse: !include datatypes/ErrorResponse.raml
+
+traits:
+  standardErrors:
+    responses:
+      400:
+        description: Bad Request - the request was invalid or malformed.
+        body:
+          application/json:
+            type: ErrorResponse
+            example: !include examples/error_response.json
+      404:
+        description: Not Found - the requested resource does not exist.
+        body:
+          application/json:
+            type: ErrorResponse
+            example: !include examples/error_response.json
+      500:
+        description: Internal Server Error - an unexpected error occurred.
+        body:
+          application/json:
+            type: ErrorResponse
+            example: !include examples/error_response.json
+
+/getBookings:
+  displayName: Get Bookings
+  description: Retrieve the details of all table bookings.
+  get:
+    is: [standardErrors]
+    description: Returns a list of all booking records.
+    responses:
+      200:
+        description: A JSON array of booking details.
+        body:
+          application/json:
+            type: Booking[]
+            example: !include examples/getBookings_response.json
+
+/createBooking:
+  displayName: Create Booking
+  description: Create a new table booking.
+  post:
+    is: [standardErrors]
+    description: Adds a new booking to the database.
+    body:
+      application/json:
+        type: CreateBookingRequest
+        example: !include examples/createBooking_request.json
+    responses:
+      200:
+        description: Booking created successfully.
+        body:
+          application/json:
+            type: CreateBookingResponse
+            example: !include examples/createBooking_response.json

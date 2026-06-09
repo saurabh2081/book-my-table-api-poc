@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:module-Cap-logger="http://www.mulesoft.org/schema/mule/module-Cap-logger"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core 
+	http://www.mulesoft.org/schema/mule/core/current/mule.xsd 
+	http://www.mulesoft.org/schema/mule/http 
+	http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+	http://www.mulesoft.org/schema/mule/mule-apikit 
+	http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+	http://www.mulesoft.org/schema/mule/ee/core 
+	http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/module-Cap-logger http://www.mulesoft.org/schema/mule/module-Cap-logger/current/mule-module-Cap-logger.xsd">
+	<flow name="ada-template-eapi-raml-main" doc:id="1ca19b1b-e282-4ae8-beac-c425fed4e108" >
+		<http:listener doc:name="Listener" doc:id="f855d5ec-04f7-443b-a51b-d60d946e9d31" config-ref="HTTP_Listener_config" path="${common.http.listener.path}"/>
+		<ee:transform doc:name="setTransactionProperties" doc:id="d58c3f26-cbed-4f3f-80b2-6a43652953c4" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable resource="dwl/MetadataJSON.dwl" variableName="metadata" />
+			</ee:variables>
+		</ee:transform>
+		<apikit:router doc:name="APIkit Router" doc:id="358af65a-b31f-49c3-8d4b-74bc15be29ee" config-ref="template-api-raml-config" />
+	</flow>
+	<flow name="get\post:\{endpoint-name}:application\json:template-api-raml-config" doc:id="f2743cdc-0c93-4bb0-96d7-8cee9bf0af6f" >
+		<logger level="INFO" doc:name="Logger" doc:id="30ed82b7-4139-4c21-88b9-31b1cbfd6c39" message='"Star Log"'/>
+		<flow-ref doc:name="implementation-sub-flow" doc:id="21993f7c-e364-4459-843d-00334c39d7d7" name="implementation-sub-flow" />
+		<ee:transform doc:name="setResponse" doc:id="5bd2c818-05e8-4abd-87b8-b3d45045978c" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json skipNullOn="everywhere"
+---
+
+{
+	"transactionId": vars.metadata.correlationId,
+	"status": "Success",
+	"response" : payload
+	
+}
+]]></ee:set-payload>
+				<ee:set-payload resource="dwl/p-ceOrderResponse.dwl" />
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="ec9c1e06-12a7-48a4-a921-55fbb0c3041a" message='"End Log"'/>
+	</flow>
+</mule>

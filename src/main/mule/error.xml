@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:module-Cap-logger="http://www.mulesoft.org/schema/mule/module-Cap-logger" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/module-Cap-logger http://www.mulesoft.org/schema/mule/module-Cap-logger/current/mule-module-Cap-logger.xsd">
+	<error-handler name="global-error-handler" doc:id="41cabc68-8e1e-4ea2-8d85-da7ff952090e" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="APIKIT:BAD_REQUEST On error propogate" doc:id="c84646c3-f875-489a-a1c2-e49cdc0ccbf3" type="APIKIT:BAD_REQUEST" >
+			<ee:transform doc:name="set HttpStatus And Error Type" doc:id="067a2ea2-3430-4d65-9218-b3fa3631cf08" >
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/json
+---
+attributes.statusCode default ""
+]]></ee:set-variable>
+					<ee:set-variable variableName="exceptionType" ><![CDATA[%dw 2.0
+output application/java
+---
+Mule::p('error.business-exceptionType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorType" ><![CDATA[%dw 2.0
+output application/java
+---
+error.errorType.namespace ++ ":" ++ error.errorType.identifier]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<ee:transform doc:name="setExceptionType" doc:id="e7a4dc2f-d3ee-4d3e-bf92-f6940ad2c256">
+				<ee:message />
+				<ee:variables>
+					<ee:set-variable variableName="exceptionErrorType"><![CDATA[%dw 2.0
+output application/java
+---
+vars.exceptionType ++ ", "++ vars.errorType]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<logger level="ERROR" doc:name="Logger" doc:id="78059836-8651-4833-816a-dff3a9d99614" message='#["Log " ++ error.errorType.asString ++ " Error"]'/>
+			<ee:transform doc:name="setErrorResponse" doc:id="2f59f7ad-1223-49db-9941-68ead48807d5" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="errorResponse" ><![CDATA[%dw 2.0
+output application/json skipNullOn="everywhere"
+---
+
+{
+	"transactionId": vars.metadata.correlationId,
+	"status": "failed",
+	"errors": [{
+			"errorCode": vars.httpStatus,
+			"errorType": vars.exceptionErrorType,
+			"errorMessage": error.description
+		}]
+}
+]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="APIKIT-ERRORS On error propogate" doc:id="b5e5e40a-27bc-41de-9c11-8ec47201e4f6" type="APIKIT:NOT_FOUND, APIKIT:METHOD_NOT_ALLOWED, APIKIT:NOT_ACCEPTABLE, APIKIT:UNSUPPORTED_MEDIA_TYPE, APIKIT:NOT_IMPLEMENTED" >
+			<ee:transform doc:name="set HttpStatus And Error Type" doc:id="5a5f1f88-23a5-4bbe-b7a7-b279bead8938" >
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/json
+---
+attributes.statusCode default ""
+]]></ee:set-variable>
+					<ee:set-variable variableName="exceptionType" ><![CDATA[%dw 2.0
+output application/java
+---
+Mule::p('error.business-exceptionType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorType" ><![CDATA[%dw 2.0
+output application/java
+---
+error.errorType.namespace ++ ":" ++ error.errorType.identifier]]></ee:set-variable>
+					<ee:set-variable variableName="notificationType" ><![CDATA[%dw 2.0
+output application/json
+---
+Mule::p('error.error-notificationType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorCode" ><![CDATA[%dw 2.0
+output application/json
+---
+Mule::p('errorTypes.connectivityError') as Number]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<ee:transform doc:name="setExceptionType" doc:id="21f50054-3676-4d72-8588-2b0c43d5852a" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="exceptionErrorType" ><![CDATA[%dw 2.0
+output application/java
+---
+vars.exceptionType ++ ", "++ vars.errorType]]></ee:set-variable>
+					<ee:set-variable variableName="errorSeverity" ><![CDATA[%dw 2.0
+output application/java
+---
+(Mule::p('errorSeveritySuppression' ++ '.' ++ (vars.errorCode as String)) splitBy(','))[0]]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<logger level="ERROR" doc:name="Logger" doc:id="f0ee2897-58a0-4168-bf2a-42e10572b253" message='#["Log " ++ error.errorType.asString ++ " Error"]' />
+			<ee:transform doc:name="setErrorResponse" doc:id="95ae62d2-4e59-4a6d-a577-0effefd0b3c8" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="errorResponse" ><![CDATA[%dw 2.0
+output application/json skipNullOn="everywhere"
+---
+
+{
+	"transactionId": vars.metadata.correlationId,
+	"status": "failed",
+	"errors": [{
+			"errorCode": vars.httpStatus,
+			"errorType": vars.exceptionErrorType,
+			"errorMessage": error.description
+		}]
+}
+]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="HTTP_CUSTOM:BUSINESS_ERROR - On Error Propagate" doc:id="086b2361-9296-4fe0-b627-32805c1ca0d1" type="HTTP_CUSTOM:BUSINESS_ERROR" >
+			<ee:transform doc:name="set HttpStatus And Error Type" doc:id="36962673-7877-4cb8-bcb7-64e20c598494" >
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/json
+---
+attributes.statusCode default ""
+]]></ee:set-variable>
+					<ee:set-variable variableName="exceptionType" ><![CDATA[%dw 2.0
+output application/java
+---
+Mule::p('error.business-exceptionType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorType" ><![CDATA[%dw 2.0
+output application/java
+---
+error.errorType.namespace ++ ":" ++ error.errorType.identifier]]></ee:set-variable>
+					<ee:set-variable variableName="notificationType" ><![CDATA[%dw 2.0
+output application/json
+---
+Mule::p('error.error-notificationType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorCode" ><![CDATA[%dw 2.0
+output application/json
+---
+Mule::p('errorTypes.connectivityError') as Number]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<ee:transform doc:name="setExceptionType" doc:id="61644755-bbfd-4030-85f1-2847699ed946" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="exceptionErrorType" ><![CDATA[%dw 2.0
+output application/java
+---
+vars.exceptionType ++ ", "++ vars.errorType]]></ee:set-variable>
+					<ee:set-variable variableName="errorSeverity" ><![CDATA[%dw 2.0
+output application/java
+---
+(Mule::p('errorSeveritySuppression' ++ '.' ++ (vars.errorCode as String)) splitBy(','))[0]]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<logger level="ERROR" doc:name="Logger" doc:id="64a0bca2-b8e9-44f1-a39d-450501fc8555" message='#["Log " ++ error.errorType.asString ++ " Error"]' />
+			<ee:transform doc:name="setErrorResponse" doc:id="34f2568d-b647-4d2d-937a-b9396ac15833" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="errorResponse" ><![CDATA[%dw 2.0
+output application/json skipNullOn="everywhere"
+---
+
+{
+	"transactionId": vars.metadata.correlationId,
+	"status": "failed",
+	"errors": [{
+			"errorCode": vars.httpStatus,
+			"errorType": vars.exceptionErrorType,
+			"errorMessage": error.description
+		}]
+}
+]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="HTTP: On Error Propagate" doc:id="145f6c44-42db-4fa9-8f2c-36987cde3eed" type="HTTP:CONNECTIVITY, HTTP:RETRY_EXHAUSTED, HTTP:SERVICE_UNAVAILABLE,MULE:RETRY_EXHAUSTED, HTTP:TIMEOUT, HTTP:INTERNAL_SERVER_ERROR, HTTP:NOT_FOUND" >
+			<ee:transform doc:name="set HttpStatus And Error Type" doc:id="5cc412c9-4c97-455c-b752-349b72fd9640" >
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/json
+---
+attributes.statusCode default ""
+]]></ee:set-variable>
+					<ee:set-variable variableName="exceptionType" ><![CDATA[%dw 2.0
+output application/java
+---
+Mule::p('error.business-exceptionType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorType" ><![CDATA[%dw 2.0
+output application/java
+---
+error.errorType.namespace ++ ":" ++ error.errorType.identifier]]></ee:set-variable>
+					<ee:set-variable variableName="notificationType" ><![CDATA[%dw 2.0
+output application/json
+---
+Mule::p('error.error-notificationType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorCode" ><![CDATA[%dw 2.0
+output application/json
+---
+Mule::p('errorTypes.connectivityError') as Number]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<ee:transform doc:name="setExceptionType" doc:id="0ac6c5d6-dabe-4225-b2b5-ab511c0b2f52" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="exceptionErrorType" ><![CDATA[%dw 2.0
+output application/java
+---
+vars.exceptionType ++ ", "++ vars.errorType]]></ee:set-variable>
+					<ee:set-variable variableName="errorSeverity" ><![CDATA[%dw 2.0
+output application/java
+---
+(Mule::p('errorSeveritySuppression' ++ '.' ++ (vars.errorCode as String)) splitBy(','))[0]]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<logger level="ERROR" doc:name="Logger" doc:id="2c8be628-11ed-4d7e-a2dd-ed5902f0ed7d" message='#["Log " ++ error.errorType.asString ++ " Error"]' />
+			<ee:transform doc:name="setErrorResponse" doc:id="feeb4a54-f372-42e2-b6e4-110502b87b7e" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="errorResponse" ><![CDATA[%dw 2.0
+output application/json skipNullOn="everywhere"
+---
+
+{
+	"transactionId": vars.metadata.correlationId,
+	"status": "failed",
+	"errors": [{
+			"errorCode": vars.httpStatus,
+			"errorType": vars.exceptionErrorType,
+			"errorMessage": error.description
+		}]
+}
+]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="ANY: On Error Propagate" doc:id="8b2cc3fa-fec6-4f1a-b9ec-6d0ff6cccc97" type="ANY" >
+			<ee:transform doc:name="set HttpStatus And Error Type" doc:id="bcc1ef10-1f64-42df-849a-c12c3d0bfc5a" >
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/json
+---
+attributes.statusCode default ""
+]]></ee:set-variable>
+					<ee:set-variable variableName="exceptionType" ><![CDATA[%dw 2.0
+output application/java
+---
+Mule::p('error.business-exceptionType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorType" ><![CDATA[%dw 2.0
+output application/java
+---
+error.errorType.namespace ++ ":" ++ error.errorType.identifier]]></ee:set-variable>
+					<ee:set-variable variableName="notificationType" ><![CDATA[%dw 2.0
+output application/json
+---
+Mule::p('error.error-notificationType')]]></ee:set-variable>
+					<ee:set-variable variableName="errorCode" ><![CDATA[%dw 2.0
+output application/json
+---
+Mule::p('errorTypes.connectivityError') as Number]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<ee:transform doc:name="setExceptionType" doc:id="eb9bc6c8-ccfd-418b-af3e-43943f12fe94" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="exceptionErrorType" ><![CDATA[%dw 2.0
+output application/java
+---
+vars.exceptionType ++ ", "++ vars.errorType]]></ee:set-variable>
+					<ee:set-variable variableName="errorSeverity" ><![CDATA[%dw 2.0
+output application/java
+---
+(Mule::p('errorSeveritySuppression' ++ '.' ++ (vars.errorCode as String)) splitBy(','))[0]]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<logger level="ERROR" doc:name="Logger" doc:id="1ab392e3-3227-49a9-bd15-e986ef15342b" message='#["Log " ++ error.errorType.asString ++ " Error"]' />
+			<ee:transform doc:name="setErrorResponse" doc:id="b933887e-d930-425d-86fd-b40d845197a5" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="errorResponse" ><![CDATA[%dw 2.0
+output application/json skipNullOn="everywhere"
+---
+
+{
+	"transactionId": vars.metadata.correlationId,
+	"status": "failed",
+	"errors": [{
+			"errorCode": vars.httpStatus,
+			"errorType": vars.exceptionErrorType,
+			"errorMessage": error.description
+		}]
+}
+]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+	</error-handler>
+</mule>

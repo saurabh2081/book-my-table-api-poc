@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<sub-flow name="common-sub-flow" doc:id="c90f4c05-9ca7-4c6b-b6bc-ab4ab11314f2" >
+		<logger level="INFO" doc:name="Logger" doc:id="52e0f36b-d7e3-4b3a-bba6-e5226108b60e" message='"Log  before start of the operation"'/>
+		<logger level="INFO" doc:name="Logger" doc:id="5f61bc2f-7879-4588-8de5-04e5e8c99eb4" message='"Log after end of the operation"'/>
+	</sub-flow>
+</mule>

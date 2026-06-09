@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="implementation-sub-flow" doc:id="bebc1918-4e2d-4a21-b7c7-c6b8ae52c5c7" >
+		<logger level="INFO" doc:name="Logger" doc:id="794112d0-b86c-4c6f-88c8-e2385abd0e12" message='"START of CREATE Order Implementation SubFlow"'/>
+		<ee:transform doc:name="set properties before calling end system" doc:id="4e19b0d2-a998-4dcf-917f-792742b3f46e" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<flow-ref doc:name="common-sub-flow" doc:id="57366f4e-fe2b-45e8-b168-cf4fbd3e8797" name="common-sub-flow"/>
+		<logger level="INFO" doc:name="Logger" doc:id="71a3282f-0c08-4ca6-bdc7-1d392365335c" message='"START of CREATE Order Implementation SubFlow"'/>
+	</sub-flow>
+</mule>

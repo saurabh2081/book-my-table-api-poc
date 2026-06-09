@@ -1,0 +1,41 @@
+#%RAML 1.0 DataType
+
+type: object
+description: Payload required to create a new table booking.
+properties:
+  restaurantName:
+    type: string
+    description: Name of the restaurant where the table is requested.
+    example: The Gourmet Kitchen
+  customerName:
+    type: string
+    description: Full name of the customer making the booking.
+    example: Alice Johnson
+  email:
+    type: string
+    description: Contact email address of the customer.
+    example: alice.johnson@example.com
+  phone:
+    type: string
+    description: Contact phone number of the customer.
+    example: "+1-202-555-0190"
+  bookingDate:
+    type: date-only
+    description: Date for which the table is requested.
+    example: 2026-06-20
+  bookingTime:
+    type: string
+    description: Time for which the table is requested (HH:mm).
+    pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    example: "18:45"
+  numberOfGuests:
+    type: integer
+    description: Number of guests for the booking.
+    minimum: 1
+    example: 3
+  tableNumber:
+    type: integer
+    description: Preferred table number.
+    minimum: 1
+    required: false
+    example: 8

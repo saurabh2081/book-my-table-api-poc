@@ -1,0 +1,10 @@
+{
+  "restaurantName": "The Gourmet Kitchen",
+  "customerName": "Alice Johnson",
+  "email": "alice.johnson@example.com",
+  "phone": "+1-202-555-0190",
+  "bookingDate": "2026-06-20",
+  "bookingTime": "18:45",
+  "numberOfGuests": 3,
+  "tableNumber": 8
+}

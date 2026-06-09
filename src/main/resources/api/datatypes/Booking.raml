@@ -1,0 +1,49 @@
+#%RAML 1.0 DataType
+
+type: object
+description: Represents a single table booking record.
+properties:
+  bookingId:
+    type: string
+    description: Unique identifier of the booking.
+    example: BK-1001
+  restaurantName:
+    type: string
+    description: Name of the restaurant where the table is booked.
+    example: The Gourmet Kitchen
+  customerName:
+    type: string
+    description: Full name of the customer who made the booking.
+    example: John Doe
+  email:
+    type: string
+    description: Contact email address of the customer.
+    example: john.doe@example.com
+  phone:
+    type: string
+    description: Contact phone number of the customer.
+    example: "+1-202-555-0143"
+  bookingDate:
+    type: date-only
+    description: Date for which the table is booked.
+    example: 2026-06-15
+  bookingTime:
+    type: string
+    description: Time for which the table is booked (HH:mm).
+    pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    example: "19:30"
+  numberOfGuests:
+    type: integer
+    description: Number of guests for the booking.
+    minimum: 1
+    example: 4
+  tableNumber:
+    type: integer
+    description: Assigned table number.
+    minimum: 1
+    example: 12
+  status:
+    type: string
+    description: Current status of the booking.
+    enum: [CONFIRMED, PENDING, CANCELLED]
+    example: CONFIRMED

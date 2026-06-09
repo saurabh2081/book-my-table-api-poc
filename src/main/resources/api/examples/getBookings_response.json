@@ -1,0 +1,26 @@
+[
+  {
+    "bookingId": "BK-1001",
+    "restaurantName": "The Gourmet Kitchen",
+    "customerName": "John Doe",
+    "email": "john.doe@example.com",
+    "phone": "+1-202-555-0143",
+    "bookingDate": "2026-06-15",
+    "bookingTime": "19:30",
+    "numberOfGuests": 4,
+    "tableNumber": 12,
+    "status": "CONFIRMED"
+  },
+  {
+    "bookingId": "BK-1002",
+    "restaurantName": "Seaside Bistro",
+    "customerName": "Jane Smith",
+    "email": "jane.smith@example.com",
+    "phone": "+1-202-555-0177",
+    "bookingDate": "2026-06-16",
+    "bookingTime": "20:00",
+    "numberOfGuests": 2,
+    "tableNumber": 5,
+    "status": "PENDING"
+  }
+]
