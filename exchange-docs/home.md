@@ -336,18 +336,38 @@ flowchart TD
 
 ## 5. Reference Architecture Diagram
 
-This diagram shows the reference interaction between system components.
+This diagram shows the end-to-end component interactions for the **Book My Table API** — from client request through the Anypoint API Gateway, Mule application layers, down to the backend database and back.
 
 ```mermaid
 sequenceDiagram
-    participant system1
-    participant system2
-    participant system3
+    participant Client as Client<br/>(Web / Mobile)
+    participant Gateway as Anypoint API Gateway<br/>(API Manager)
+    participant MuleApp as Mule Application<br/>(book-my-table-api-poc)
+    participant DB as Database<br/>(bookings table)
 
-    system1->>system2: call to sys2
-    system2->>system3: call to sys3
-    system3-->>system2: response from sys3 (200 OK / 400)
-    system2-->>system1: response from sys2 (200 OK / 400)
+    Client->>Gateway: HTTP Request + Basic Auth header<br/>GET /getBookings | POST /createBooking<br/>PUT /updateBooking/{id} | DELETE /deleteBooking/{id}
+
+    alt Invalid / missing credentials
+        Gateway-->>Client: 401 Unauthorized
+    end
+
+    Gateway->>MuleApp: Authenticated Request
+
+    Note over MuleApp: HTTP Listener :8081<br/>↓ MetadataJSON.dwl → sets correlationId<br/>↓ APIkit Router (RAML contract enforced)<br/>↓ Operation Flow → implementation-sub-flow<br/>↓ common-sub-flow (logging)<br/>↓ DataWeave Transform
+
+    MuleApp->>DB: SQL Operation<br/>SELECT * / INSERT / UPDATE / DELETE<br/>on bookings table
+
+    alt DB operation succeeds
+        DB-->>MuleApp: Result set / rows affected
+        MuleApp-->>Client: 200 OK<br/>{ transactionId, status: "Success", response: {...} }
+    else DB operation fails
+        DB-->>MuleApp: Error / exception
+        MuleApp-->>Client: 500 Internal Server Error<br/>{ transactionId, status: "failed", errors: [...] }
+    end
+
+    alt APIkit validation failure
+        MuleApp-->>Client: 400 / 404 / 405 / 415<br/>{ transactionId, status: "failed", errors: [...] }
+    end
 ```
 
 ---
