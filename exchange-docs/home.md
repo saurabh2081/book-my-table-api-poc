@@ -336,74 +336,18 @@ flowchart TD
 
 ## 5. Reference Architecture Diagram
 
-This diagram shows the component relationship and layered architecture of the system.
+This diagram shows the reference interaction between system components.
 
 ```mermaid
-graph TB
-    subgraph Consumers["API Consumers"]
-        WebApp["🌐 Web Application"]
-        MobileApp["📱 Mobile Application"]
-    end
+sequenceDiagram
+    participant system1
+    participant system2
+    participant system3
 
-    subgraph AnypointPlatform["Anypoint Platform"]
-        subgraph APIManager["API Manager"]
-            BasicAuthPolicy["🔐 Basic Auth Policy"]
-            RateLimitPolicy["⏱️ Rate Limiting Policy\n(optional)"]
-        end
-
-        subgraph ExchangeRegistry["Anypoint Exchange"]
-            RAML["📄 RAML 1.0 Spec\nbook-my-table-api.raml"]
-            DataTypes["📐 Data Types\n(Booking, CreateBookingRequest,\nCreateBookingResponse, ErrorResponse)"]
-            Examples["📋 Examples\n(JSON Request/Response)"]
-        end
-
-        subgraph Runtime["CloudHub / Runtime Manager"]
-            subgraph MuleApp2["Mule Application"]
-                subgraph Mule_Entry["Entry Layer"]
-                    HTTPListener2["HTTP Listener\n:8081"]
-                    APIkitRouter2["APIkit Router"]
-                end
-
-                subgraph Mule_Process["Process Layer"]
-                    DWTransform["DataWeave 2.0\nTransformations"]
-                    ImplFlow["Implementation\nSub-flow"]
-                    CommonFlow["Common\nSub-flow"]
-                end
-
-                subgraph Mule_Error["Error Layer"]
-                    GlobalErr["Global Error Handler\n(error.xml)"]
-                end
-
-                subgraph Mule_Config["Configuration Layer"]
-                    GlobalXML["global.xml\n(HTTP Config, Properties)"]
-                    PropFiles["Environment Properties\nlocal / dev / qa / prod"]
-                    Log4j2["log4j2.xml\n(Logging Config)"]
-                end
-            end
-        end
-    end
-
-    subgraph Backend["Backend Systems"]
-        DBConnector["🔌 Mule DB Connector"]
-        RelationalDB[("🗄️ Relational Database\nbookings table")]
-    end
-
-    WebApp -->|"HTTPS + Basic Auth"| BasicAuthPolicy
-    MobileApp -->|"HTTPS + Basic Auth"| BasicAuthPolicy
-    BasicAuthPolicy --> HTTPListener2
-    RAML -.->|"governs"| APIkitRouter2
-    DataTypes -.->|"defines"| APIkitRouter2
-    Examples -.->|"documents"| RAML
-    HTTPListener2 --> APIkitRouter2
-    APIkitRouter2 --> DWTransform
-    DWTransform --> ImplFlow
-    ImplFlow --> CommonFlow
-    ImplFlow --> DBConnector
-    ImplFlow -->|"on error"| GlobalErr
-    GlobalXML -->|"configures"| HTTPListener2
-    PropFiles -->|"injects"| GlobalXML
-    Log4j2 -->|"configures"| MuleApp2
-    DBConnector --> RelationalDB
+    system1->>system2: call to sys2
+    system2->>system3: call to sys3
+    system3-->>system2: response from sys3 (200 OK / 400)
+    system2-->>system1: response from sys2 (200 OK / 400)
 ```
 
 ---
